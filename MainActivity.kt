@@ -17,7 +17,7 @@ class MainActivity : Activity() {
         web.webViewClient = WebViewClient()
         web.webChromeClient = WebChromeClient()
         // Ganti dengan domain HTTPS website DANA BERSAMA sebelum build APK.
-        web.loadUrl("https://YOUR-DANA-BERSAMA-DOMAIN.example")
+        web.loadUrl("https://agussutisna135.github.io/")
         setContentView(web)
     }
     @Deprecated("Deprecated in Java")
