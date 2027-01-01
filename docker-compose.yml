@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dana
+      POSTGRES_PASSWORD: dana_local_change_me
+      POSTGRES_DB: danabersama
+    ports:
+      - "5432:5432"
+    volumes:
+      - dana_pg:/var/lib/postgresql/data
+volumes:
+  dana_pg:

@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role { MEMBER ADMIN FINANCE }
+enum SaleStatus { SUBMITTED APPROVED REJECTED }
+enum CommissionStatus { PENDING APPROVED PAID HELD }
+enum PayoutMethod { BANK EWALLET }
+enum PayoutStatus { REQUESTED APPROVED PAID REJECTED }
+model Member {
+  id           String   @id @default(cuid())
+  memberCode   String   @unique
+  fullName     String
+  email        String   @unique
+  phone        String?
+  role         Role     @default(MEMBER)
+  sponsorId    String?
+  sponsor      Member?  @relation("SponsorTree", fields: [sponsorId], references: [id])
+  referrals    Member[] @relation("SponsorTree")
+  createdAt    DateTime @default(now())
+  sales        Sale[]   @relation("SellerSales")
+  commissions  Commission[]
+}
+model Sale {
+  id              String     @id @default(cuid())
+  reference       String     @unique
+  sellerId        String
+  seller          Member     @relation("SellerSales", fields: [sellerId], references: [id])
+  customerAlias   String
+  customerPhone   String
+  packageName     String     @default("XL PRIORITAS 50 GB")
+  packagePrice    Int        @default(80000)
+  activationDate  DateTime?
+  status          SaleStatus @default(SUBMITTED)
+  evidenceNote    String?
+  approvedAt      DateTime?
+  createdAt       DateTime   @default(now())
+  commissions     Commission[]
+}
+model Commission {
+  id            String           @id @default(cuid())
+  saleId        String
+  sale          Sale             @relation(fields: [saleId], references: [id])
+  beneficiaryId String
+  beneficiary   Member           @relation(fields: [beneficiaryId], references: [id])
+  level         Int
+  amount        Int
+  period        String
+  recurring     Boolean          @default(false)
+  status        CommissionStatus @default(HELD)
+  createdAt     DateTime         @default(now())
+  @@unique([saleId, beneficiaryId, level, period])
+}
+model Payout {
+  id            String        @id @default(cuid())
+  memberId      String
+  amount        Int
+  method        PayoutMethod
+  destination   String
+  status        PayoutStatus  @default(REQUESTED)
+  requestedAt   DateTime      @default(now())
+  paidAt        DateTime?
+  adminNote     String?
+}
+model CompanyRemittance {
+  id            String   @id @default(cuid())
+  period        String
+  amount        Int
+  receivedAt    DateTime
+  reference     String?
+  evidenceNote  String?
+  createdAt     DateTime @default(now())
+}
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+}
