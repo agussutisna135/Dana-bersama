@@ -3,9 +3,9 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: dana
-      POSTGRES_PASSWORD: dana_local_change_me
-      POSTGRES_DB: danabersama
+      POSTGRES_USER: ${POSTGRES_USER:-dana}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_this_local_password}
+      POSTGRES_DB: ${POSTGRES_DB:-danabersama}
     ports:
       - "5432:5432"
     volumes:
